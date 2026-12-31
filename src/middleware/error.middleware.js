@@ -1,16 +1,9 @@
 import { AppError, sendError } from '../utils/apiResponse.js';
 
-/**
- * Handle unmatched routes with a standardized 404 error.
- */
 export function notFoundHandler(req, _res, next) {
   next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404));
 }
 
-/**
- * Centralized Express error-handling middleware.
- * Normalizes Mongoose, JSON parse, and operational errors without leaking stack traces.
- */
 export function errorHandler(err, _req, res, _next) {
   if (err instanceof AppError) {
     return sendError(res, {
@@ -42,6 +35,14 @@ export function errorHandler(err, _req, res, _next) {
     return sendError(res, {
       statusCode: 409,
       message: `Duplicate value for ${duplicateFields}`,
+    });
+  }
+
+  // Oversized request payload
+  if (err?.type === 'entity.too.large') {
+    return sendError(res, {
+      statusCode: 413,
+      message: 'Request payload exceeds maximum allowed size',
     });
   }
 
