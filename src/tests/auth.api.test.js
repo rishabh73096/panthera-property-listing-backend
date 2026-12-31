@@ -268,6 +268,49 @@ async function main() {
           assert.ok(Array.isArray(summaryRes.body.data.recentEnquiries));
         });
 
+        await runTest('PATCH /api/auth/change-password updates admin password and verifies new login', async () => {
+          const wrongRes = await requestJson(
+            baseUrl,
+            '/api/auth/change-password',
+            {
+              method: 'PATCH',
+              headers: { Authorization: `Bearer ${issuedToken}` },
+              body: JSON.stringify({
+                currentPassword: 'WrongPassword123',
+                newPassword: 'UpdatedPassword123!',
+                confirmPassword: 'UpdatedPassword123!',
+              }),
+            }
+          );
+          assert.equal(wrongRes.status, 401);
+
+          const okRes = await requestJson(
+            baseUrl,
+            '/api/auth/change-password',
+            {
+              method: 'PATCH',
+              headers: { Authorization: `Bearer ${issuedToken}` },
+              body: JSON.stringify({
+                currentPassword: testPassword,
+                newPassword: 'UpdatedPassword123!',
+                confirmPassword: 'UpdatedPassword123!',
+              }),
+            }
+          );
+          assert.equal(okRes.status, 200);
+          assert.equal(okRes.body.success, true);
+
+          const loginWithNew = await requestJson(baseUrl, '/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              email: testEmail,
+              password: 'UpdatedPassword123!',
+            }),
+          });
+          assert.equal(loginWithNew.status, 200);
+          assert.equal(loginWithNew.body.success, true);
+        });
+
         await runTest('POST /api/auth/logout clears cookie and returns 200', async () => {
           const { status, headers, body } = await requestJson(
             baseUrl,
