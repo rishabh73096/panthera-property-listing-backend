@@ -287,6 +287,60 @@ const propertySeedData = [
     isFeatured: false,
     isActive: false,
   },
+  {
+    title: 'Civil Lines Heritage 3 BHK Residence',
+    city: 'Nagpur',
+    locality: 'Civil Lines',
+    bhk: 3,
+    price: 14500000,
+    area: 1950,
+    status: 'Ready',
+    propertyType: 'Apartment',
+    furnishing: 'Semi-Furnished',
+    description:
+      'Tree-lined 3 BHK luxury apartment in Civil Lines, Nagpur featuring wide sit-out balconies, covered stilt parking, and serene neighborhood views.',
+    image:
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+    amenities: ['Covered Parking', '24x7 Security', 'Lift', 'Power Backup', 'Landscaped Garden'],
+    isFeatured: true,
+    isActive: true,
+  },
+  {
+    title: 'Dharampeth Courtyard 4 BHK Villa',
+    city: 'Nagpur',
+    locality: 'Dharampeth',
+    bhk: 4,
+    price: 22500000,
+    area: 3100,
+    status: 'Ready',
+    propertyType: 'Villa',
+    furnishing: 'Furnished',
+    description:
+      'Independent 4 BHK modern villa in Dharampeth, Nagpur with private terrace deck, modular kitchen, and quick access to Shankar Nagar square.',
+    image:
+      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
+    amenities: ['Private Terrace', 'Modular Kitchen', '2-Car Parking', 'Solar Water Heater'],
+    isFeatured: true,
+    isActive: true,
+  },
+  {
+    title: 'Wardha Road MIHAN Residential Plot',
+    city: 'Nagpur',
+    locality: 'Wardha Road',
+    bhk: 1,
+    price: 6800000,
+    area: 2000,
+    status: 'Under Construction',
+    propertyType: 'Plot',
+    furnishing: 'Unfurnished',
+    description:
+      'NMRDA-sanctioned corner residential plot along Wardha Road near MIHAN and Nagpur Airport, with wide concrete internal roads and underground cabling.',
+    image:
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
+    amenities: ['Gated Perimeter', 'Concrete Roads', 'Underground Cabling', 'Park'],
+    isFeatured: false,
+    isActive: true,
+  },
 ];
 
 export default propertySeedData;
