@@ -34,8 +34,6 @@ backend/
 │   ├── routes/
 │   │   ├── enquiry.routes.js
 │   │   └── property.routes.js
-│   ├── seed/
-│   │   └── property.seed.js      # 16 deterministic Indian property records
 │   ├── services/
 │   │   ├── enquiry.service.js
 │   │   └── property.service.js
@@ -47,7 +45,6 @@ backend/
 │   │   ├── apiResponse.js
 │   │   ├── queryHelpers.js
 │   │   └── validators.js
-│   ├── seed.js                   # Development seed script
 │   └── server.js                 # Express app & startup
 ├── .env.example
 ├── .gitignore
@@ -82,12 +79,7 @@ CLIENT_URL=http://localhost:3000
    npm install
    ```
 
-2. **Seed sample properties (development only)**
-   ```bash
-   npm run seed
-   ```
-
-3. **Start the development server**
+2. **Start the development server**
    ```bash
    npm run dev
    ```
@@ -101,7 +93,6 @@ CLIENT_URL=http://localhost:3000
 | --- | --- |
 | `npm run dev` | Start Express API with Nodemon on port `8000` |
 | `npm start` | Start Express API in production mode |
-| `npm run seed` | Clear & seed 16 sample properties (blocked in `production`) |
 | `npm run test:db` | Verify Mongoose schemas, validations, and DB connection |
 | `npm run test:api` | Run Property CRUD API tests |
 | `npm run test:enquiries` | Run Enquiry Management API tests |
