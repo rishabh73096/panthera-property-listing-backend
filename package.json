@@ -1,0 +1,31 @@
+{
+  "name": "panthera-property-listing-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Panthera Property Listing & Enquiry Management",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed": "node src/seed.js",
+    "test:db": "node src/tests/db.verify.js",
+    "test:api": "node src/tests/property.api.test.js",
+    "test:enquiries": "node src/tests/enquiry.api.test.js"
+  },
+  "keywords": [
+    "express",
+    "mongoose",
+    "mongodb",
+    "property-listing"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
