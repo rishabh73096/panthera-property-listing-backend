@@ -1,7 +1,3 @@
-/**
- * Deterministic sample property dataset for development and testing.
- * Covers major Indian NCR & Bengaluru markets with varied BHK, price, status, and type.
- */
 const propertySeedData = [
   {
     title: 'Emerald Crest 3 BHK Sky Residence',

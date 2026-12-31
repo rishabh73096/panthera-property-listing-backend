@@ -45,9 +45,6 @@ function buildEnquiryFilter(queryParams = {}) {
   return filter;
 }
 
-/**
- * Create a new enquiry for an active property.
- */
 export async function createNewEnquiry(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw new AppError('Request body must be a valid JSON object', 400);
@@ -94,9 +91,6 @@ export async function createNewEnquiry(payload) {
   return populated;
 }
 
-/**
- * Fetch paginated, filtered, and sorted enquiries with populated property details.
- */
 export async function listEnquiries(queryParams = {}) {
   const { page, limit, skip } = parsePaginationParams(queryParams);
 
@@ -137,9 +131,6 @@ export async function listEnquiries(queryParams = {}) {
   };
 }
 
-/**
- * Fetch a single enquiry by its MongoDB ObjectId with populated property details.
- */
 export async function fetchEnquiryById(id) {
   validateObjectId(id, 'enquiry');
 
@@ -155,9 +146,6 @@ export async function fetchEnquiryById(id) {
   return enquiry;
 }
 
-/**
- * Update only the status field of an existing enquiry.
- */
 export async function updateEnquiryStatusById(id, payload) {
   validateObjectId(id, 'enquiry');
 
@@ -194,9 +182,6 @@ export async function updateEnquiryStatusById(id, payload) {
   return updated;
 }
 
-/**
- * Permanently delete an enquiry by its MongoDB ObjectId.
- */
 export async function deleteEnquiryById(id) {
   validateObjectId(id, 'enquiry');
 

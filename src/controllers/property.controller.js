@@ -7,9 +7,6 @@ import {
 } from '../services/property.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
-/**
- * GET /api/properties
- */
 export async function getAllProperties(req, res, next) {
   try {
     const { properties, pagination } = await listProperties(req.query);
@@ -24,9 +21,6 @@ export async function getAllProperties(req, res, next) {
   }
 }
 
-/**
- * GET /api/properties/:id
- */
 export async function getPropertyById(req, res, next) {
   try {
     const property = await fetchPropertyById(req.params.id);
@@ -40,10 +34,6 @@ export async function getPropertyById(req, res, next) {
   }
 }
 
-/**
- * POST /api/properties
- * TODO(Module 06): Protect this endpoint with admin authentication middleware.
- */
 export async function createProperty(req, res, next) {
   try {
     const property = await createNewProperty(req.body);
@@ -57,10 +47,6 @@ export async function createProperty(req, res, next) {
   }
 }
 
-/**
- * PUT /api/properties/:id
- * TODO(Module 06): Protect this endpoint with admin authentication middleware.
- */
 export async function updateProperty(req, res, next) {
   try {
     const property = await updateExistingProperty(req.params.id, req.body);
@@ -74,11 +60,6 @@ export async function updateProperty(req, res, next) {
   }
 }
 
-/**
- * DELETE /api/properties/:id
- * Uses soft deletion (isActive=false) to preserve linked enquiry records.
- * TODO(Module 06): Protect this endpoint with admin authentication middleware.
- */
 export async function deleteProperty(req, res, next) {
   try {
     const property = await softDeleteProperty(req.params.id);

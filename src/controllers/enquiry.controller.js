@@ -7,10 +7,6 @@ import {
 } from '../services/enquiry.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
-/**
- * POST /api/enquiries
- * Public endpoint for submitting a property enquiry.
- */
 export async function createEnquiry(req, res, next) {
   try {
     const enquiry = await createNewEnquiry(req.body);
@@ -24,10 +20,6 @@ export async function createEnquiry(req, res, next) {
   }
 }
 
-/**
- * GET /api/enquiries
- * TODO(Module 06): Restrict to authenticated admin users only.
- */
 export async function getAllEnquiries(req, res, next) {
   try {
     const { enquiries, pagination } = await listEnquiries(req.query);
@@ -42,10 +34,6 @@ export async function getAllEnquiries(req, res, next) {
   }
 }
 
-/**
- * GET /api/enquiries/:id
- * TODO(Module 06): Restrict to authenticated admin users only.
- */
 export async function getEnquiryById(req, res, next) {
   try {
     const enquiry = await fetchEnquiryById(req.params.id);
@@ -59,10 +47,6 @@ export async function getEnquiryById(req, res, next) {
   }
 }
 
-/**
- * PATCH /api/enquiries/:id/status
- * TODO(Module 06): Restrict to authenticated admin users only.
- */
 export async function updateEnquiryStatus(req, res, next) {
   try {
     const enquiry = await updateEnquiryStatusById(req.params.id, req.body);
@@ -76,10 +60,6 @@ export async function updateEnquiryStatus(req, res, next) {
   }
 }
 
-/**
- * DELETE /api/enquiries/:id
- * TODO(Module 06): Restrict to authenticated admin users only.
- */
 export async function deleteEnquiry(req, res, next) {
   try {
     const enquiry = await deleteEnquiryById(req.params.id);

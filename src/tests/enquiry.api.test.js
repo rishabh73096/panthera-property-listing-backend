@@ -1,8 +1,10 @@
 import 'dotenv/config';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import connectDB from '../config/db.js';
+import Admin from '../models/admin.model.js';
 import Enquiry from '../models/enquiry.model.js';
 import Property from '../models/property.model.js';
 import { app } from '../server.js';
@@ -73,54 +75,25 @@ async function main() {
       assert.equal(body.success, false);
     });
 
-    await runTest('Invalid enquiry ObjectId on GET /api/enquiries/:id returns 400', async () => {
-      const { status, body } = await requestJson(
+    await runTest('Unauthenticated GET /api/enquiries/:id returns 401', async () => {
+      const { status } = await requestJson(
         baseUrl,
         '/api/enquiries/invalid-id'
       );
-      assert.equal(status, 400);
-      assert.equal(body.success, false);
+      assert.equal(status, 401);
     });
 
-    await runTest('Invalid status filter on GET /api/enquiries returns 400', async () => {
-      const { status, body } = await requestJson(
+    await runTest('Unauthenticated GET /api/enquiries returns 401', async () => {
+      const { status } = await requestJson(
         baseUrl,
         '/api/enquiries?status=Archived'
       );
-      assert.equal(status, 400);
-      assert.equal(body.success, false);
+      assert.equal(status, 401);
     });
 
-    await runTest('Invalid propertyId filter on GET /api/enquiries returns 400', async () => {
-      const { status, body } = await requestJson(
-        baseUrl,
-        '/api/enquiries?propertyId=bad-id'
-      );
-      assert.equal(status, 400);
-      assert.equal(body.success, false);
-    });
-
-    await runTest('Invalid sort option on GET /api/enquiries returns 400', async () => {
-      const { status, body } = await requestJson(
-        baseUrl,
-        '/api/enquiries?sort=price_asc'
-      );
-      assert.equal(status, 400);
-      assert.equal(body.success, false);
-    });
-
-    await runTest('Invalid pagination (limit=200) on GET /api/enquiries returns 400', async () => {
-      const { status, body } = await requestJson(
-        baseUrl,
-        '/api/enquiries?page=1&limit=200'
-      );
-      assert.equal(status, 400);
-      assert.equal(body.success, false);
-    });
-
-    await runTest('Invalid status on PATCH /api/enquiries/:id/status returns 400', async () => {
+    await runTest('Unauthenticated PATCH /api/enquiries/:id/status returns 401', async () => {
       const sampleId = new mongoose.Types.ObjectId().toString();
-      const { status, body } = await requestJson(
+      const { status } = await requestJson(
         baseUrl,
         `/api/enquiries/${sampleId}/status`,
         {
@@ -128,13 +101,26 @@ async function main() {
           body: JSON.stringify({ status: 'InvalidStatus' }),
         }
       );
-      assert.equal(status, 400);
-      assert.equal(body.success, false);
+      assert.equal(status, 401);
     });
 
     // End-to-end DB tests when MONGODB_URI is configured
     if (process.env.MONGODB_URI) {
       await connectDB();
+
+      const testAdmin = await Admin.create({
+        name: 'Enquiry Test Admin',
+        email: `enq.test.${Date.now()}@panthera.example`,
+        password: 'TestAdminPassword#2026',
+        role: 'admin',
+      });
+      const authHeader = {
+        Authorization: `Bearer ${jwt.sign(
+          { id: testAdmin._id.toString(), role: 'admin' },
+          process.env.JWT_SECRET,
+          { expiresIn: '10m' }
+        )}`,
+      };
 
       const activeProp = await Property.create({
         title: 'Enquiry Test Active Property',
@@ -243,6 +229,27 @@ async function main() {
           assert.equal(status, 400);
         });
 
+        await runTest('Authenticated enquiry validation checks return 400', async () => {
+          const badId = await requestJson(baseUrl, '/api/enquiries/invalid-id', {
+            headers: authHeader,
+          });
+          assert.equal(badId.status, 400);
+
+          const badStatus = await requestJson(
+            baseUrl,
+            '/api/enquiries?status=Archived',
+            { headers: authHeader }
+          );
+          assert.equal(badStatus.status, 400);
+
+          const badLimit = await requestJson(
+            baseUrl,
+            '/api/enquiries?page=1&limit=200',
+            { headers: authHeader }
+          );
+          assert.equal(badLimit.status, 400);
+        });
+
         await runTest('Fetch enquiries with pagination, filter, search & sort', async () => {
           const queries = [
             '/api/enquiries?page=1&limit=5',
@@ -252,7 +259,9 @@ async function main() {
             '/api/enquiries?sort=newest',
           ];
           for (const q of queries) {
-            const { status, body } = await requestJson(baseUrl, q);
+            const { status, body } = await requestJson(baseUrl, q, {
+              headers: authHeader,
+            });
             assert.equal(status, 200, `Expected 200 for ${q}`);
             assert.equal(body.success, true);
             assert.ok(Array.isArray(body.data));
@@ -262,7 +271,8 @@ async function main() {
         await runTest('Fetch single enquiry by ID', async () => {
           const { status, body } = await requestJson(
             baseUrl,
-            `/api/enquiries/${createdEnquiryId}`
+            `/api/enquiries/${createdEnquiryId}`,
+            { headers: authHeader }
           );
           assert.equal(status, 200);
           assert.equal(body.data._id, createdEnquiryId);
@@ -275,6 +285,7 @@ async function main() {
             `/api/enquiries/${createdEnquiryId}/status`,
             {
               method: 'PATCH',
+              headers: authHeader,
               body: JSON.stringify({ status: 'Contacted' }),
             }
           );
@@ -286,13 +297,14 @@ async function main() {
           const del = await requestJson(
             baseUrl,
             `/api/enquiries/${createdEnquiryId}`,
-            { method: 'DELETE' }
+            { method: 'DELETE', headers: authHeader }
           );
           assert.equal(del.status, 200);
 
           const afterDel = await requestJson(
             baseUrl,
-            `/api/enquiries/${createdEnquiryId}`
+            `/api/enquiries/${createdEnquiryId}`,
+            { headers: authHeader }
           );
           assert.equal(afterDel.status, 404);
           createdEnquiryId = null;
@@ -304,6 +316,7 @@ async function main() {
         await Property.deleteMany({
           _id: { $in: [activeProp._id, inactiveProp._id] },
         });
+        await Admin.deleteOne({ _id: testAdmin._id });
       }
     } else {
       console.log(

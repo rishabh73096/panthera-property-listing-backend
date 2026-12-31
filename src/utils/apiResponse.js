@@ -1,6 +1,3 @@
-/**
- * Operational error class for expected HTTP/business errors.
- */
 export class AppError extends Error {
   constructor(message, statusCode = 500) {
     super(message);
@@ -10,9 +7,6 @@ export class AppError extends Error {
   }
 }
 
-/**
- * Send a standardized success JSON response.
- */
 export function sendSuccess(
   res,
   { statusCode = 200, message, data, pagination } = {}
@@ -33,9 +27,6 @@ export function sendSuccess(
   return res.status(statusCode).json(payload);
 }
 
-/**
- * Send a standardized error JSON response.
- */
 export function sendError(res, { statusCode = 500, message }) {
   return res.status(statusCode).json({
     success: false,

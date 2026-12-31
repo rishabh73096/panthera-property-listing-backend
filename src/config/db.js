@@ -1,9 +1,5 @@
 import mongoose from 'mongoose';
 
-/**
- * Connect to MongoDB Atlas using the MONGODB_URI environment variable.
- * Exits the process safely if the URI is missing or connection fails.
- */
 const connectDB = async () => {
   const mongoUri = process.env.MONGODB_URI;
 

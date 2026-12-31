@@ -149,9 +149,6 @@ function buildPropertyFilter(queryParams = {}) {
   return filter;
 }
 
-/**
- * Fetch paginated, filtered, and sorted active properties.
- */
 export async function listProperties(queryParams = {}) {
   const { page, limit, skip } = parsePaginationParams(queryParams);
 
@@ -191,9 +188,6 @@ export async function listProperties(queryParams = {}) {
   };
 }
 
-/**
- * Fetch a single active property by its MongoDB ObjectId.
- */
 export async function fetchPropertyById(id) {
   validateObjectId(id);
 
@@ -208,9 +202,6 @@ export async function fetchPropertyById(id) {
   return property;
 }
 
-/**
- * Create a new property listing.
- */
 export async function createNewProperty(payload) {
   const sanitized = pickAllowedFields(payload, CREATABLE_FIELDS);
   const created = await Property.create(sanitized);
@@ -219,9 +210,6 @@ export async function createNewProperty(payload) {
   return propertyObject;
 }
 
-/**
- * Update an existing active property with supplied fields only.
- */
 export async function updateExistingProperty(id, payload) {
   validateObjectId(id);
 
@@ -245,10 +233,6 @@ export async function updateExistingProperty(id, payload) {
   return updated;
 }
 
-/**
- * Soft-delete an active property by setting isActive=false.
- * Preserves historical Enquiry references without breaking referential integrity.
- */
 export async function softDeleteProperty(id) {
   validateObjectId(id);
 

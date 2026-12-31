@@ -1,6 +1,3 @@
-/**
- * Reusable schema validation helpers and constants.
- */
 
 export const PROPERTY_STATUSES = ['Ready', 'Under Construction'];
 export const PROPERTY_TYPES = ['Apartment', 'Villa', 'Independent House', 'Plot'];

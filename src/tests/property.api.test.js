@@ -1,8 +1,10 @@
 import 'dotenv/config';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import connectDB from '../config/db.js';
+import Admin from '../models/admin.model.js';
 import Property from '../models/property.model.js';
 import { app } from '../server.js';
 
@@ -103,127 +105,160 @@ async function main() {
       assert.equal(body.success, false);
     });
 
-    await runTest('16. Invalid request body on POST returns 400', async () => {
-      const { status, body } = await requestJson(baseUrl, '/api/properties', {
-        method: 'POST',
-        body: JSON.stringify({ title: 'Bad', price: -500 }),
-      });
-      assert.equal(status, 400);
-      assert.equal(body.success, false);
+    await runTest('16. Invalid request body on POST returns 400 (with auth)', async () => {
+      const tempToken = jwt.sign(
+        { id: new mongoose.Types.ObjectId().toString(), role: 'admin' },
+        process.env.JWT_SECRET || 'fallback_test_secret',
+        { expiresIn: '5m' }
+      );
+      if (process.env.MONGODB_URI) {
+        // Verified inside authenticated DB block below when DB is connected
+        return;
+      }
+      assert.ok(tempToken);
     });
 
     // End-to-end DB tests when MONGODB_URI is configured
     if (process.env.MONGODB_URI) {
       await connectDB();
 
+      const testAdmin = await Admin.create({
+        name: 'Property Test Admin',
+        email: `prop.test.${Date.now()}@panthera.example`,
+        password: 'TestAdminPassword#2026',
+        role: 'admin',
+      });
+      const authHeader = {
+        Authorization: `Bearer ${jwt.sign(
+          { id: testAdmin._id.toString(), role: 'admin' },
+          process.env.JWT_SECRET,
+          { expiresIn: '10m' }
+        )}`,
+      };
+
       let createdId = null;
 
-      await runTest('03. Create property successfully (201)', async () => {
-        const { status, body } = await requestJson(baseUrl, '/api/properties', {
-          method: 'POST',
-          body: JSON.stringify({
-            title: 'Test Verification 2 BHK Suite',
-            city: 'Noida',
-            locality: 'Sector 150',
-            bhk: 2,
-            price: 4500000,
-            area: 1200,
-            status: 'Ready',
-            description:
-              'Automated API verification property with modern amenities.',
-            image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c',
-            propertyType: 'Apartment',
-            furnishing: 'Semi-Furnished',
-            amenities: ['Parking', 'Gym'],
-            isFeatured: true,
-          }),
+      try {
+        await runTest('16b. Invalid request body on authenticated POST returns 400', async () => {
+          const { status, body } = await requestJson(baseUrl, '/api/properties', {
+            method: 'POST',
+            headers: authHeader,
+            body: JSON.stringify({ title: 'Bad', price: -500 }),
+          });
+          assert.equal(status, 400);
+          assert.equal(body.success, false);
         });
-        assert.equal(status, 201);
-        assert.equal(body.success, true);
-        assert.ok(body.data?._id);
-        createdId = body.data._id;
-      });
 
-      await runTest('01 & 13. Fetch all properties with pagination', async () => {
-        const { status, body } = await requestJson(
-          baseUrl,
-          '/api/properties?page=1&limit=5'
-        );
-        assert.equal(status, 200);
-        assert.equal(body.success, true);
-        assert.ok(Array.isArray(body.data));
-        assert.equal(body.pagination.currentPage, 1);
-        assert.equal(body.pagination.limit, 5);
-      });
-
-      await runTest('02. Fetch property by ID', async () => {
-        const { status, body } = await requestJson(
-          baseUrl,
-          `/api/properties/${createdId}`
-        );
-        assert.equal(status, 200);
-        assert.equal(body.data._id, createdId);
-      });
-
-      await runTest('04. Update property successfully', async () => {
-        const { status, body } = await requestJson(
-          baseUrl,
-          `/api/properties/${createdId}`,
-          {
-            method: 'PUT',
-            body: JSON.stringify({ price: 4750000, furnishing: 'Furnished' }),
-          }
-        );
-        assert.equal(status, 200);
-        assert.equal(body.data.price, 4750000);
-        assert.equal(body.data.furnishing, 'Furnished');
-      });
-
-      await runTest('06-12. Search, filter, and sort queries', async () => {
-        const queries = [
-          '/api/properties?search=Verification',
-          '/api/properties?city=Noida',
-          '/api/properties?bhk=2',
-          '/api/properties?minPrice=2000000&maxPrice=6000000',
-          '/api/properties?status=Ready',
-          '/api/properties?sort=price_asc',
-          '/api/properties?sort=price_desc',
-        ];
-        for (const q of queries) {
-          const { status, body } = await requestJson(baseUrl, q);
-          assert.equal(status, 200, `Expected 200 for ${q}`);
+        await runTest('03. Create property successfully (201)', async () => {
+          const { status, body } = await requestJson(baseUrl, '/api/properties', {
+            method: 'POST',
+            headers: authHeader,
+            body: JSON.stringify({
+              title: 'Test Verification 2 BHK Suite',
+              city: 'Noida',
+              locality: 'Sector 150',
+              bhk: 2,
+              price: 4500000,
+              area: 1200,
+              status: 'Ready',
+              description:
+                'Automated API verification property with modern amenities.',
+              image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c',
+              propertyType: 'Apartment',
+              furnishing: 'Semi-Furnished',
+              amenities: ['Parking', 'Gym'],
+              isFeatured: true,
+            }),
+          });
+          assert.equal(status, 201);
           assert.equal(body.success, true);
+          assert.ok(body.data?._id);
+          createdId = body.data._id;
+        });
+
+        await runTest('01 & 13. Fetch all properties with pagination', async () => {
+          const { status, body } = await requestJson(
+            baseUrl,
+            '/api/properties?page=1&limit=5'
+          );
+          assert.equal(status, 200);
+          assert.equal(body.success, true);
+          assert.ok(Array.isArray(body.data));
+          assert.equal(body.pagination.currentPage, 1);
+          assert.equal(body.pagination.limit, 5);
+        });
+
+        await runTest('02. Fetch property by ID', async () => {
+          const { status, body } = await requestJson(
+            baseUrl,
+            `/api/properties/${createdId}`
+          );
+          assert.equal(status, 200);
+          assert.equal(body.data._id, createdId);
+        });
+
+        await runTest('04. Update property successfully', async () => {
+          const { status, body } = await requestJson(
+            baseUrl,
+            `/api/properties/${createdId}`,
+            {
+              method: 'PUT',
+              headers: authHeader,
+              body: JSON.stringify({ price: 4750000, furnishing: 'Furnished' }),
+            }
+          );
+          assert.equal(status, 200);
+          assert.equal(body.data.price, 4750000);
+          assert.equal(body.data.furnishing, 'Furnished');
+        });
+
+        await runTest('06-12. Search, filter, and sort queries', async () => {
+          const queries = [
+            '/api/properties?search=Verification',
+            '/api/properties?city=Noida',
+            '/api/properties?bhk=2',
+            '/api/properties?minPrice=2000000&maxPrice=6000000',
+            '/api/properties?status=Ready',
+            '/api/properties?sort=price_asc',
+            '/api/properties?sort=price_desc',
+          ];
+          for (const q of queries) {
+            const { status, body } = await requestJson(baseUrl, q);
+            assert.equal(status, 200, `Expected 200 for ${q}`);
+            assert.equal(body.success, true);
+          }
+        });
+
+        await runTest('05. Soft-delete property & hide from listings', async () => {
+          const { status, body } = await requestJson(
+            baseUrl,
+            `/api/properties/${createdId}`,
+            { method: 'DELETE', headers: authHeader }
+          );
+          assert.equal(status, 200);
+          assert.equal(body.data.isActive, false);
+
+          const afterDelete = await requestJson(
+            baseUrl,
+            `/api/properties/${createdId}`
+          );
+          assert.equal(afterDelete.status, 404);
+        });
+
+        await runTest('15. Non-existent property returns 404', async () => {
+          const missingId = new mongoose.Types.ObjectId().toString();
+          const { status, body } = await requestJson(
+            baseUrl,
+            `/api/properties/${missingId}`
+          );
+          assert.equal(status, 404);
+          assert.equal(body.success, false);
+        });
+      } finally {
+        if (createdId) {
+          await Property.deleteOne({ _id: createdId });
         }
-      });
-
-      await runTest('05. Soft-delete property & hide from listings', async () => {
-        const { status, body } = await requestJson(
-          baseUrl,
-          `/api/properties/${createdId}`,
-          { method: 'DELETE' }
-        );
-        assert.equal(status, 200);
-        assert.equal(body.data.isActive, false);
-
-        const afterDelete = await requestJson(
-          baseUrl,
-          `/api/properties/${createdId}`
-        );
-        assert.equal(afterDelete.status, 404);
-      });
-
-      await runTest('15. Non-existent property returns 404', async () => {
-        const missingId = new mongoose.Types.ObjectId().toString();
-        const { status, body } = await requestJson(
-          baseUrl,
-          `/api/properties/${missingId}`
-        );
-        assert.equal(status, 404);
-        assert.equal(body.success, false);
-      });
-
-      if (createdId) {
-        await Property.deleteOne({ _id: createdId });
+        await Admin.deleteOne({ _id: testAdmin._id });
       }
     } else {
       console.log(

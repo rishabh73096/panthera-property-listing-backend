@@ -4,13 +4,6 @@ import connectDB from './config/db.js';
 import Property from './models/property.model.js';
 import propertySeedData from './seed/property.seed.js';
 
-/**
- * Development seed runner.
- *
- * WARNING: Uses a deterministic delete-and-reinsert strategy on the Properties
- * collection to prevent duplicate seed records during local development.
- * Execution is blocked when NODE_ENV === 'production'.
- */
 const runSeed = async () => {
   if (process.env.NODE_ENV === 'production') {
     console.error(
