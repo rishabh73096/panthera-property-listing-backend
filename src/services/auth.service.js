@@ -71,3 +71,49 @@ export async function loginAdmin(payload) {
     },
   };
 }
+
+export async function changeAdminPassword(adminId, payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new AppError('Request body must be a valid JSON object', 400);
+  }
+
+  const { currentPassword, newPassword, confirmPassword } = payload;
+
+  if (!isNonEmpty(currentPassword) || !isNonEmpty(newPassword)) {
+    throw new AppError(
+      'Current password and new password are required',
+      400
+    );
+  }
+
+  if (String(newPassword).length < 8) {
+    throw new AppError('New password must be at least 8 characters', 400);
+  }
+
+  if (
+    confirmPassword !== undefined &&
+    String(newPassword) !== String(confirmPassword)
+  ) {
+    throw new AppError('New password and confirmation do not match', 400);
+  }
+
+  if (String(currentPassword) === String(newPassword)) {
+    throw new AppError(
+      'New password must be different from your current password',
+      400
+    );
+  }
+
+  const admin = await Admin.findById(adminId).select('+password');
+  if (!admin) {
+    throw new AppError('Admin account not found', 404);
+  }
+
+  const isCurrentValid = await admin.comparePassword(String(currentPassword));
+  if (!isCurrentValid) {
+    throw new AppError('Current password is incorrect', 401);
+  }
+
+  admin.password = String(newPassword);
+  await admin.save();
+}

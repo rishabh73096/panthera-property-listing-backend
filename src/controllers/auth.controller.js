@@ -1,5 +1,9 @@
 import { ADMIN_COOKIE_NAME } from '../middleware/auth.middleware.js';
-import { getAuthCookieOptions, loginAdmin } from '../services/auth.service.js';
+import {
+  changeAdminPassword,
+  getAuthCookieOptions,
+  loginAdmin,
+} from '../services/auth.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
 export async function login(req, res, next) {
@@ -39,4 +43,16 @@ export async function logout(_req, res) {
     message:
       'Logged out successfully. Client cookie cleared; stateless Bearer tokens remain valid until expiration.',
   });
+}
+
+export async function changePassword(req, res, next) {
+  try {
+    await changeAdminPassword(req.admin.id, req.body);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Password updated successfully',
+    });
+  } catch (error) {
+    return next(error);
+  }
 }
