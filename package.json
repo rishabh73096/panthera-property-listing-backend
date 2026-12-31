@@ -8,9 +8,12 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/seed.js",
+    "seed:admin": "node src/seedAdmin.js",
     "test:db": "node src/tests/db.verify.js",
     "test:api": "node src/tests/property.api.test.js",
-    "test:enquiries": "node src/tests/enquiry.api.test.js"
+    "test:enquiries": "node src/tests/enquiry.api.test.js",
+    "test:auth": "node src/tests/auth.api.test.js",
+    "test:security": "node src/tests/security.api.test.js"
   },
   "keywords": [
     "express",
@@ -20,9 +23,14 @@
   ],
   "license": "ISC",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.9.5"
   },
   "devDependencies": {
