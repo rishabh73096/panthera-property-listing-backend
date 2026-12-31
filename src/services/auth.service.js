@@ -9,7 +9,7 @@ export function getAuthCookieOptions() {
   return {
     httpOnly: true,
     secure: isProd,
-    sameSite: 'lax',
+    sameSite: isProd ? 'none' : 'lax',
     path: '/',
     maxAge: 24 * 60 * 60 * 1000, // 1 day
   };
