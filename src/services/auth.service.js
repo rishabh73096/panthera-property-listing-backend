@@ -36,17 +36,35 @@ export async function loginAdmin(payload) {
     throw new AppError('Server authentication is not configured', 500);
   }
 
-  const admin = await Admin.findOne({ email: normalizedEmail }).select(
+  let admin = await Admin.findOne({ email: normalizedEmail }).select(
     '+password'
   );
 
   if (!admin) {
-    throw new AppError('Invalid email or password', 401);
-  }
+    const envEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const envPassword = process.env.ADMIN_PASSWORD;
+    const envName = process.env.ADMIN_NAME?.trim() || 'Panthera Admin';
 
-  const isPasswordValid = await admin.comparePassword(String(password));
-  if (!isPasswordValid) {
-    throw new AppError('Invalid email or password', 401);
+    if (
+      envEmail &&
+      envPassword &&
+      normalizedEmail === envEmail &&
+      String(password) === String(envPassword)
+    ) {
+      admin = await Admin.create({
+        name: envName,
+        email: envEmail,
+        password: String(envPassword),
+        role: 'admin',
+      });
+    } else {
+      throw new AppError('Invalid email or password', 401);
+    }
+  } else {
+    const isPasswordValid = await admin.comparePassword(String(password));
+    if (!isPasswordValid) {
+      throw new AppError('Invalid email or password', 401);
+    }
   }
 
   const expiresIn = process.env.JWT_EXPIRES_IN || '1d';
