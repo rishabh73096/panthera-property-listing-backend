@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "Panthera Property Listing - Module 03 Property CRUD API",
+    "description": "Postman collection covering Property CRUD, search, filtering, sorting, pagination, and error handling.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api" },
+    { "key": "propertyId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Fetch All Properties (Default Pagination)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties"
+      }
+    },
+    {
+      "name": "02. Fetch Property By ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties/{{propertyId}}"
+      }
+    },
+    {
+      "name": "03. Create Property",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Luxury 2 BHK Apartment\",\n  \"city\": \"Noida\",\n  \"locality\": \"Sector 150\",\n  \"bhk\": 2,\n  \"price\": 4500000,\n  \"area\": 1200,\n  \"status\": \"Ready\",\n  \"description\": \"Beautiful residential apartment with modern amenities.\",\n  \"image\": \"https://images.unsplash.com/photo-1600585154340-be6161a56a0c\",\n  \"propertyType\": \"Apartment\",\n  \"furnishing\": \"Semi-Furnished\",\n  \"amenities\": [\"Parking\", \"Gym\", \"Swimming Pool\"],\n  \"isFeatured\": true\n}"
+        },
+        "url": "{{baseUrl}}/properties"
+      }
+    },
+    {
+      "name": "04. Update Property",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 4750000,\n  \"furnishing\": \"Furnished\"\n}"
+        },
+        "url": "{{baseUrl}}/properties/{{propertyId}}"
+      }
+    },
+    {
+      "name": "05. Soft Delete Property",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/properties/{{propertyId}}"
+      }
+    },
+    {
+      "name": "06. Search Properties",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?search=Luxury"
+      }
+    },
+    {
+      "name": "07. Filter by City",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?city=Noida"
+      }
+    },
+    {
+      "name": "08. Filter by BHK",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?bhk=3"
+      }
+    },
+    {
+      "name": "09. Filter by Price Range",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?minPrice=2000000&maxPrice=6000000"
+      }
+    },
+    {
+      "name": "10. Filter by Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?status=Ready"
+      }
+    },
+    {
+      "name": "11. Sort by Price Ascending",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?sort=price_asc"
+      }
+    },
+    {
+      "name": "12. Sort by Price Descending",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?sort=price_desc"
+      }
+    },
+    {
+      "name": "13. Pagination (Page 2, Limit 5)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?page=2&limit=5"
+      }
+    },
+    {
+      "name": "14. Invalid ObjectId (Expect 400)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties/invalid-id-123"
+      }
+    },
+    {
+      "name": "15. Non-Existent Property (Expect 404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties/65f000000000000000000000"
+      }
+    },
+    {
+      "name": "16. Invalid Request Body (Expect 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Bad\",\n  \"price\": -500\n}"
+        },
+        "url": "{{baseUrl}}/properties"
+      }
+    },
+    {
+      "name": "17. Invalid Enum Values (Expect 400)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?status=InvalidStatus"
+      }
+    },
+    {
+      "name": "18. Invalid Pagination Parameters (Expect 400)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?page=0&limit=500"
+      }
+    }
+  ]
+}
