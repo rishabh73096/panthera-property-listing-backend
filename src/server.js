@@ -12,6 +12,7 @@ import propertyRoutes from './routes/property.routes.js';
 import enquiryRoutes from './routes/enquiry.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
 import subscriberRoutes from './routes/subscriber.routes.js';
+import contactRoutes from './routes/contact.routes.js';
 import { sanitizeRequestInputs } from './middleware/security.middleware.js';
 import { AppError } from './utils/apiResponse.js';
 import {
@@ -84,6 +85,7 @@ app.use('/api/properties', propertyRoutes);
 app.use('/api/enquiries', enquiryRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/subscribers', subscriberRoutes);
+app.use('/api/contacts', contactRoutes);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);
