@@ -10,6 +10,7 @@ import authRoutes from './routes/auth.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import propertyRoutes from './routes/property.routes.js';
 import enquiryRoutes from './routes/enquiry.routes.js';
+import analyticsRoutes from './routes/analytics.routes.js';
 import { sanitizeRequestInputs } from './middleware/security.middleware.js';
 import { AppError } from './utils/apiResponse.js';
 import {
@@ -80,6 +81,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/enquiries', enquiryRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);

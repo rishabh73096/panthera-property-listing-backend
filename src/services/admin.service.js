@@ -1,9 +1,15 @@
 import Enquiry from '../models/enquiry.model.js';
 import Property from '../models/property.model.js';
+import { getVisitorAnalyticsSummary } from './analytics.service.js';
 
 export async function getAdminDashboardSummary() {
-  const [propertyStats, enquiryStats, recentProperties, recentEnquiries] =
-    await Promise.all([
+  const [
+    propertyStats,
+    enquiryStats,
+    recentProperties,
+    recentEnquiries,
+    analytics,
+  ] = await Promise.all([
       Property.aggregate([
         { $match: { isActive: true } },
         {
@@ -35,6 +41,7 @@ export async function getAdminDashboardSummary() {
         .populate('propertyId', 'title city locality price')
         .select('propertyId name email phone status createdAt')
         .lean(),
+      getVisitorAnalyticsSummary(),
     ]);
 
   const propSummary = propertyStats[0] || {
@@ -71,5 +78,6 @@ export async function getAdminDashboardSummary() {
     },
     recentProperties,
     recentEnquiries,
+    analytics,
   };
 }
