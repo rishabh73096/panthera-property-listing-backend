@@ -35,6 +35,10 @@ const CREATABLE_FIELDS = [
   'furnishing',
   'amenities',
   'isFeatured',
+  'metaTitle',
+  'metaDescription',
+  'slug',
+  'ogImage',
 ];
 
 const UPDATABLE_FIELDS = [...CREATABLE_FIELDS, 'isActive'];

@@ -93,6 +93,31 @@ const propertySchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    metaTitle: {
+      type: String,
+      trim: true,
+      maxlength: [160, 'Meta title must not exceed 160 characters'],
+      default: '',
+    },
+    metaDescription: {
+      type: String,
+      trim: true,
+      maxlength: [320, 'Meta description must not exceed 320 characters'],
+      default: '',
+    },
+    slug: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxlength: [160, 'Slug must not exceed 160 characters'],
+      default: '',
+    },
+    ogImage: {
+      type: String,
+      trim: true,
+      maxlength: [500, 'OG image URL must not exceed 500 characters'],
+      default: '',
+    },
   },
   {
     timestamps: true,
